@@ -1,10 +1,13 @@
+require('dotenv').config();
+const app = require('./app');
 
-const app = require('./app')
-const PORT = 5001; //specify the port
+if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET หาย');
+    process.exit(1);
+}
 
-const server = app.listen(PORT, () => {
-    console.log(`Server running on PORT ${PORT}`);
+const PORT = process.env.PORT || 5002;
+app.listen(PORT, () => {
+    console.log(` Server running at PORT ${PORT}`)
 });
-
-// Common Endpoints : GET, POST, PUT, DELETE
 
