@@ -4,11 +4,11 @@ const jwt = require('jsonwebtoken');
 
 function requireAuth(req, res, next) {
     const header = req.headers.authorization || '';
-    const [type, token] = header.spliot(' '); //แยก Beaere กับ Token ออก
+    const [type, token] = header.split(' '); //แยก Beaere กับ Token ออก
 
     //check token หรือ format header ผิด = 401
-    if (type !== 'Bearer' || token) {
-        return req.status(401).json({ error: 'Authenthication Required'});
+    if (type !== 'Bearer') {
+        return res.status(401).json({ error: 'Authenthication Required'});
     }
 
     try {

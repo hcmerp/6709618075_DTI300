@@ -1,7 +1,7 @@
 // ดูรายการอุปกรณ์ และ เพิ่ม อุปกรณ์
 
 const express = require('express');
-const pool = require('../db');
+const pool = require('../src/db');
 const requireAuth = require('../middleware/auth');
 const { isNonEmptyString, isPositiveInt } = require('../src/utils/validators');
 
@@ -23,16 +23,16 @@ router.get('/', requireAuth, async (req, res) => {
     const conditions = [];
     const params = [];
 
-    if(categor !== undefined) {
+    if(category !== undefined) {
         params.push(category);
         conditions.push(`category = $${params.length}`);
     }
     if(available == 'true'){
         conditions.push('available_qty > 0');
     }
-    if(available == 'false') {
-        conditions.push('available_qtv = 0');
-    }
+    //if(available == 'false') {
+     //   conditions.push('available_qtv = 0');
+    //}
 
     let sql = 'SELECT * FROM equipment';
     if (conditions.length > 0) {
@@ -41,7 +41,7 @@ router.get('/', requireAuth, async (req, res) => {
     sql += ' ORDER BY id';
 
     const result = await pool.query(sql, params);
-    return res.status(200).json(result,rows);
+    return res.status(200).json(result.rows);
 });
 
 // POST /equipment เพิ่มอุปกรณ์
@@ -55,7 +55,7 @@ router.post('/', requireAuth, async (req, res) => {
     if(!isNonEmptyString(category)) {
         return res.status(400).json({ error: 'category is required'});
     }
-    if(!isNonEmptyString(total_qty)) {
+    if(!isPositiveInt(total_qty)) {
         return res.status(400).json({ error: 'total_qty must be a postive integer'});
     }
 

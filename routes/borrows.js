@@ -1,7 +1,7 @@
 //ยืม คืน อุปกรณ์ และ ดูรายการยืม
 
 const express = require('express');
-const pool = require('../db');
+const pool = require('../src/db');
 const requireAuth = require('../middleware/auth');
 const {
     isPositiveInt,
@@ -9,7 +9,7 @@ const {
     parseIdParam,
     todayString,
     daysBetween,
-} = require('../utils/validators');
+} = require('../src/utils/validators');
 
 const router = express.Router();
 
@@ -51,7 +51,7 @@ router.post('/', requireAuth, async (req, res) => {
         }
 
         //409 ยืมค้างครบ 3 รายการแล้ว
-        const countResult = await clinet.query(
+        const countResult = await client.query(
             `SELECT COUNT(*)::int AS count FROM borrow_records WHERE user_id = $1 AND status = 'borrowed'`,
             [req.user.id]
         );
@@ -63,13 +63,13 @@ router.post('/', requireAuth, async (req, res) => {
 
         //409 ของหมด stock
         if (equipment.available_qty <= 0) {
-            await clint.query('ROLLBACK');
+            await client.query('ROLLBACK');
             return res.status(409).json({ error: 'อุปกรณ์หมดแล้ว'});
         }
 
         //ลดจำนวนคงเหลือลง 1
         await client.query(
-            'UPDATE euqipment SET available_qty = available_aty - 1 WHERE id = $1',[equipment_id]
+            'UPDATE equipment SET available_qty = available_qty - 1 WHERE id = $1',[equipment_id]
         );
 
         //สร้างรายการยืม
@@ -96,9 +96,9 @@ router.patch('/:id/return', requireAuth, async (req, res) => {
         return res.status(400).json({ error: 'id must be a positive integer'});
     }
 
-    const clinet = await pool.connect();
+    const client = await pool.connect();
     try {
-        await clinet.query('BEGIN');
+        await client.query('BEGIN');
 
         const borrowResult = await client.query(
             'SELECT * FROM borrow_records WHERE id = $1 FOR UPDATE',[borrowId]
@@ -107,7 +107,7 @@ router.patch('/:id/return', requireAuth, async (req, res) => {
 
         //404 ไม่มีรายการนี้
         if (!borrow) {
-            await clinet.query('ROLLBACK');
+            await client.query('ROLLBACK');
             return res.status(404).json({ error: 'ไม่มีรายการยืม'});
         }
 

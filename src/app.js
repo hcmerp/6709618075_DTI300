@@ -15,7 +15,7 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-    if (err.type == 'entitiy.parse.failed') {
+    if (err.type == 'entity.parse.failed') {
         return res.status(400).json({ error: 'Invalid JSON body'});
     }
 

@@ -3,8 +3,8 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const pool = require('../db')
-const { isNonEmptyString, isValidEmail } = require('../utils/validators');
+const pool = require('../src/db')
+const { isNonEmptyString, isValidEmail } = require('../src/utils/validators');
 
 const router = express.Router();
 
@@ -16,7 +16,7 @@ router.post('/register', async (req, res) => {
     if (!isValidEmail(email)) {
         return res.status(400).json({ error: 'โปรดใส่อีเมลให้ถูกต้อง'});
     }
-    if (typeof password !== 'string' || password.legth < 8) {
+    if (typeof password !== 'string' || password.length < 8) {
         return res.status(400).json({ error: 'รหัสผ่านควรยาว 8 ตัวขึ้นไป'});
     }
     if (!isNonEmptyString(name)) {
@@ -30,7 +30,7 @@ router.post('/register', async (req, res) => {
         const result = await pool.query(
             `INSERT INTO users (email, password_hash, name, role)
             VALUES ($1, $2, $3, 'member')
-            RETURNING id, email, name, role, created_at` //ไม่คืน password_hash ออกไป
+            RETURNING id, email, name, role, created_at`, //ไม่คืน password_hash ออกไป
             [email.toLowerCase(), passwordHash, name.trim()]
         );
         return res.status(201).json(result.rows[0]);
@@ -47,7 +47,7 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body || {};
 
     //check ข้อมูลไม่ครบ
-    if (!isNonEmptyString(email) || !isNoneEmptyString(password)) {
+    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
         return res.status(400).json({ error: 'โปรดใส่ email กับ password'});
     }
 

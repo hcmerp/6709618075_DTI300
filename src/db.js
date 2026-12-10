@@ -8,4 +8,4 @@ const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
 });
 
-modules.exports = pool;
+module.exports = pool;
