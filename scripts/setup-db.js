@@ -23,10 +23,10 @@ const SEED_USERS = [
 
 // อุปกรณ์ตัวอย่าง: available_qty ต้องไม่เกิน total_qty ตาม CHECK ใน schema
 const SEED_EQUIPMENT = [
-  { name: 'Projector Epson EB-X51', category: 'Presentation', totalQty: 3, availableQty: 3 },
-  { name: 'Laptop Dell Latitude 5440', category: 'Computer', totalQty: 5, availableQty: 5 },
-  { name: 'Canon EOS M50 Camera', category: 'Camera', totalQty: 2, availableQty: 2 },
-  { name: 'Wireless Microphone Shure BLX', category: 'Audio', totalQty: 4, availableQty: 4 },
+  { name: 'Projector', category: 'Presentation', totalQty: 3, availableQty: 3 },
+  { name: 'Laptop Acer Nitro', category: 'Computer', totalQty: 5, availableQty: 5 },
+  { name: 'Canon Camera', category: 'Camera', totalQty: 2, availableQty: 2 },
+  { name: 'Wireless Microphone', category: 'Audio', totalQty: 4, availableQty: 4 },
   { name: 'HDMI Cable 3m', category: 'Accessory', totalQty: 10, availableQty: 10 },
 ];
 
