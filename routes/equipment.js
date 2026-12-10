@@ -30,9 +30,6 @@ router.get('/', requireAuth, async (req, res) => {
     if(available == 'true'){
         conditions.push('available_qty > 0');
     }
-    //if(available == 'false') {
-     //   conditions.push('available_qtv = 0');
-    //}
 
     let sql = 'SELECT * FROM equipment';
     if (conditions.length > 0) {
