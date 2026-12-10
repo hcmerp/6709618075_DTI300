@@ -1,0 +1,82 @@
+### =========================================================
+### requests.http : ใช้กับ VS Code extension "REST Client"
+### กด "Send Request" เหนือแต่ละคำขอเพื่อลองยิง API ทีละอัน
+### (เหมาะสำหรับตอนสาธิต API ต่อหน้ากรรมการ)
+### =========================================================
+
+@baseUrl = http://localhost:5002
+
+### 1) สมัครสมาชิก
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "newuser@lablend.com",
+  "password": "Password123",
+  "name": "New User"
+}
+
+### 2) ล็อกอินเป็น member1 (ระบบจะจำ token ไว้ในตัวแปร member)
+# @name memberLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "member1@lablend.com",
+  "password": "Member1234"
+}
+
+### 3) ล็อกอินเป็น admin
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@lablend.com",
+  "password": "Admin1234"
+}
+
+### ดึง token จากผลล็อกอินด้านบนมาใช้ต่อ
+@memberToken = {{memberLogin.response.body.token}}
+@adminToken = {{adminLogin.response.body.token}}
+
+### 4) ดูอุปกรณ์ทั้งหมด
+GET {{baseUrl}}/equipment
+Authorization: Bearer {{memberToken}}
+
+### 5) ดูอุปกรณ์ที่ยังมีของ ในหมวด board
+GET {{baseUrl}}/equipment?category=board&available=true
+Authorization: Bearer {{memberToken}}
+
+### 6) admin เพิ่มอุปกรณ์
+POST {{baseUrl}}/equipment
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Soldering Station",
+  "category": "tool",
+  "total_qty": 3
+}
+
+### 7) member ยืมอุปกรณ์ (แก้ due_date ให้อยู่ภายใน 14 วันจากวันนี้)
+# @name borrow
+POST {{baseUrl}}/borrows
+Authorization: Bearer {{memberToken}}
+Content-Type: application/json
+
+{
+  "equipment_id": 1,
+  "due_date": "2026-12-20"
+}
+
+### 8) คืนอุปกรณ์ที่เพิ่งยืม
+PATCH {{baseUrl}}/borrows/{{borrow.response.body.id}}/return
+Authorization: Bearer {{memberToken}}
+
+### 9) ดูรายการยืมของตัวเอง
+GET {{baseUrl}}/borrows/me
+Authorization: Bearer {{memberToken}}
+
+### 10) ไม่ส่ง token => ต้องได้ 401
+GET {{baseUrl}}/equipment
