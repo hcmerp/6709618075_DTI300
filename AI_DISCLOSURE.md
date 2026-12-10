@@ -4,26 +4,37 @@
 
 ## เครื่องมือที่ใช้
 
-| เครื่องมือ | รูปแบบการใช้ |
+| เครื่องมือ | ใช้ทำอะไร |
 |---|---|
-| Claude Code (โมเดล Claude Opus 5.5) ผ่าน VS Code Extension | สั่งงานด้วยข้อความภาษาไทย ให้อ่านไฟล์ในโปรเจกต์ เขียนโค้ดบางไฟล์ ตรวจโค้ด และรันคำสั่งในเครื่อง |
-| Claude (session อื่นที่แยกจากข้างบน) | ออกแบบและสอน transaction การยืม, เขียนไฟล์ test, เขียน README |
+| **Claude Code** (Claude Opus 5.5) ใน VS Code | เขียนโค้ดบางไฟล์, ตรวจโค้ด, หาสาเหตุบั๊ก, รันคำสั่งในเครื่อง |
+| **Claude** (session อื่น) | สอนออกแบบ transaction การยืม, เขียนไฟล์ test, เขียน README |
 
-## สรุปว่า AI ทำอะไร และผู้สอบทำอะไร
+## ใครเขียนไฟล์ไหน
 
-| ไฟล์ / งาน | AI ทำ | ผู้สอบทำ |
+**ผู้สอบเขียนโค้ดเอง** (AI ช่วยสอน / ตรวจ / ชี้จุดผิด)
+
+| ไฟล์ | AI มีส่วนอย่างไร |
+|---|---|
+| `db/schema.sql` | เป็นติวเตอร์ ถามคำถามนำและชี้จุดที่ควรแก้ **ไม่ได้เขียน SQL ให้** |
+| `routes/borrows.js` | ออกแบบ flow ของ transaction และสอนทีละขั้น (walkthrough) |
+| `routes/auth.js`<br>`routes/equipment.js`<br>`middleware/auth.js`<br>`src/app.js`<br>`src/server.js`<br>`src/db.js` | ชี้จุดบั๊กพร้อมเหตุผล แล้วผู้สอบแก้เอง |
+
+**AI เขียนให้** (ผู้สอบกำหนดความต้องการ แล้วตรวจหรือปรับแก้ต่อ)
+
+| ไฟล์ | เขียนโดย | ผู้สอบทำอะไรต่อ |
 |---|---|---|
-| `src/utils/validators.js` | เขียนโค้ดทั้งไฟล์ตาม spec ที่ผู้สอบกำหนด | กำหนด spec ทุกฟังก์ชัน (ชื่อ, เงื่อนไข, ค่า `MAX_INT`, `TIMEZONE`) และนำไปใช้ใน routes |
-| `db/schema.sql` | ทำหน้าที่ติวเตอร์: ถามคำถามนำ แล้วตรวจไฟล์และชี้จุดที่ควรแก้ด้วยคำใบ้ **ไม่ได้เขียน SQL ให้** | เขียน schema ทั้งหมดเอง |
-| `scripts/setup-db.js` (migrate + seed) | เขียนโค้ดทั้งไฟล์ตามเป้าหมายที่ผู้สอบกำหนด | กำหนดความต้องการ (คำสั่งเดียว, seed admin 1 / member 2 / อุปกรณ์ 5, ไฟล์ test เรียกซ้ำได้) และแก้ชื่ออุปกรณ์ใน seed เอง |
-| Transaction การยืม–คืน ใน `routes/borrows.js` | ออกแบบระบบ transaction การยืม (ลำดับขั้นภายใน transaction, การล็อกแถวด้วย `SELECT ... FOR UPDATE` เพื่อกันการยืมเกินสต็อกและเกินจำนวนรายการเมื่อมีคำขอพร้อมกัน) แล้วสอนแบบ walkthrough ทีละขั้น | **เขียนเป็นโค้ดเอง** จากการ walkthrough |
-| `src/db.js`, `package.json` | แก้คำพิมพ์ผิด 2 จุดใน `src/db.js` (`module.export`, `valu`), เพิ่มคำสั่ง `db:setup` และเปลี่ยน `"type"` เป็น `commonjs` | เขียน `src/db.js` เอง |
-| `routes/`, `middleware/auth.js`, `src/app.js`, `src/server.js` | วินิจฉัยหาสาเหตุ error และชี้จุดผิดพร้อมเหตุผล | เขียนโค้ดเอง และแก้บั๊กส่วนใหญ่ที่ AI ชี้เอง |
-| เปลี่ยนชื่อ `isNoneEmptyString` → `isNonEmptyString` | แทนที่ชื่อใน 3 ไฟล์ตามคำสั่ง | สั่งให้แก้ |
-| `test/api-test.js` | Claude session อื่นเขียนไฟล์ test ให้ และ Claude Code ใน session นี้ตรวจหาจุดที่จะทำให้รันเทสต์ไม่ผ่านหรือค้าง | นำมาปรับแก้ให้เข้ากับโปรเจกต์ (path, ข้อมูล seed, endpoint) และแก้ตามจุดที่ตรวจพบ |
-| `README.md` | Claude เขียนให้ | ตรวจเนื้อหาให้ตรงกับโค้ดจริง |
-| Git / GitHub | สร้าง repository, เพิ่ม `.gitignore`, แทนค่า secret ใน `.env.example` ด้วยค่าตัวอย่าง, ทำ commit แรก | เลือกให้แทนค่า secret ด้วยค่าตัวอย่างก่อน push |
-| `AI_DISCLOSURE.md` | ร่างเอกสารนี้จากประวัติการใช้งาน | ตรวจและยืนยันความถูกต้อง |
+| `src/utils/validators.js` | Claude Code | กำหนด spec ทุกฟังก์ชัน |
+| `scripts/setup-db.js` | Claude Code | กำหนดความต้องการ, แก้ข้อมูลอุปกรณ์ใน seed |
+| `test/api-test.js` | Claude (session อื่น) | ปรับให้เข้ากับโปรเจกต์ (path, ข้อมูล seed) |
+| `README.md` | Claude Code (ฉบับร่างแรกเขียนโดย Claude session อื่น) | ตรวจให้ตรงกับโค้ดจริง |
+| `AI_DISCLOSURE.md` | Claude Code | ตรวจและยืนยันความถูกต้อง |
+
+**จุดที่ AI แก้ในไฟล์ของผู้สอบโดยตรง** (ตามคำสั่ง)
+
+- `src/db.js`: แก้คำพิมพ์ผิด 2 จุด คือ `module.export` และ `valu`
+- `package.json`: เพิ่มคำสั่ง `db:setup` และเปลี่ยน `"type"` เป็น `commonjs`
+- เปลี่ยนชื่อ `isNoneEmptyString` เป็น `isNonEmptyString` ใน 3 ไฟล์
+- ตั้งค่า Git: สร้าง repository, เพิ่ม `.gitignore`, แทนค่า secret ใน `.env.example` ด้วยค่าตัวอย่าง และทำ commit แรก
 
 ## ตัวอย่าง Prompt ที่ใช้
 
